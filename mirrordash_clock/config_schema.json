@@ -9,13 +9,15 @@
             "enum": ["classic", "minimal", "stacked", "words", "dayfirst", "secline", "analog-minimal", "station", "dots", "rings"],
             "enum_titles": ["Classic", "Minimal (time only)", "Stacked (hours over minutes)", "Words (quarter past three)", "Weekday first", "Seconds line", "Analog: hands only", "Analog: bold markers", "Analog: dots", "Analog: rings"],
             "title": "Look",
-            "description": "How the clock looks. Minimal shows neither seconds nor date, Weekday first has its own date."
+            "description": "How the clock looks.",
+            "help": "Minimal shows neither seconds nor date. Weekday first has its own date."
         },
         "size": {
             "type": "integer",
             "format": "slider",
             "title": "Size",
-            "description": "How large the clock is. Scales the time, date, timezone and dial together; the header keeps its size.",
+            "description": "How large the clock is.",
+            "help": "Scales the time, date, timezone and dial together; the header keeps its size.",
             "default": 100,
             "unit": "%",
             "minimum": 50,
@@ -27,7 +29,8 @@
             "default": "",
             "enum": ["", "12h", "24h"],
             "title": "Time format",
-            "description": "12-hour (AM/PM) or 24-hour clock. Follow the mirror uses the mirror's own setting.",
+            "description": "12-hour (AM/PM) or 24-hour clock.",
+            "help": "Follow the mirror uses the mirror's own setting.",
             "enum_titles": ["Follow the mirror", "12-hour (AM/PM)", "24-hour"]
         },
         "show_seconds": {
@@ -42,7 +45,8 @@
             "default": "full",
             "enum": ["full", "long", "medium", "short", "yyyy-MM-dd"],
             "title": "Date format",
-            "description": "Localized date format style (full, long, medium, short) or a custom pattern.",
+            "description": "How the date is written.",
+            "help": "A localized date format style (full, long, medium, short) or a custom pattern.",
             "show_if": {"layout": ["classic", "stacked", "words", "secline", "analog-minimal", "station", "dots", "rings"]},
             "enum_titles": ["Full", "Long", "Medium", "Short", "2026-11-05"]
         },
@@ -50,7 +54,8 @@
             "type": "string",
             "default": "",
             "title": "Time zone",
-            "description": "Show the time in another time zone (e.g. America/New_York). Blank follows the mirror."
+            "description": "Blank follows the mirror.",
+            "help": "Show the time in another time zone, for example America/New_York."
         },
         "timezone_display": {
             "type": "string",
