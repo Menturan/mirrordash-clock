@@ -1,11 +1,12 @@
 {% set layout = layout or "classic" %}
-{% set analog = layout in ["analog-minimal", "station", "dots", "rings"] %}
+{% set analog = layout in ["analog-minimal", "station", "dots", "rings", "learn"] %}
 {% macro ampm() %}{% if format == "12h" %}<span class="clock-ampm">--</span>{% endif %}{% endmacro %}
 <div class="clock-container clock-style-{{ layout }}{% if analog %} clock-analog{% endif %}" id="clock-module-container"
      style="--clock-scale: {{ (size or 100) / 100 }}"
      data-style="{{ layout }}"
      data-format="{{ format }}"
      data-show-seconds="{{ show_seconds|lower }}"
+     data-numbers="{{ numbers or 'both' }}"
      data-lang="{{ lang }}"
      data-timezone="{{ timezone }}"
      data-date-format="{{ date_format }}"
@@ -33,6 +34,8 @@
     <div class="clock-date"></div>
     {% elif analog %}
     <svg class="clock-face" viewBox="-100 -100 200 200" role="img" aria-label="{{ translations.title if translations and translations.title else 'Clock' }}"></svg>
+    {% if layout == "learn" and show_words %}<div class="clock-said"><span class="clock-w-lead"></span> <span class="clock-w-hour"></span></div>{% endif %}
+    {% if layout == "learn" and show_digital %}<div class="clock-digital"><span class="clock-hm">--:--</span>{{ ampm() }}</div>{% endif %}
     <div class="clock-date"></div>
     {% else %}
     <div class="clock-time">
@@ -53,6 +56,7 @@
     const style = container.getAttribute('data-style') || 'classic';
     const format = container.getAttribute('data-format');
     const showSeconds = container.getAttribute('data-show-seconds') === 'true';
+    const numbers = container.getAttribute('data-numbers');
     const lang = container.getAttribute('data-lang');
     const timezone = container.getAttribute('data-timezone');
     const dateFormat = container.getAttribute('data-date-format') || 'full';
@@ -170,6 +174,28 @@
             el(svg, 'circle', { class: 'fill-high', r: 2.5 });
             return turner(h, m, s);
         },
+        learn(svg) {
+            // For a child learning the clock: what the short hand points at has its colour, and so for the long one.
+            // The minute numbers stand outside the ticks, so the dial is smaller with them
+            const edge = numbers === 'both' ? 82 : 98;
+            const number = (cls, r, i, text) => {
+                const a = i * Math.PI / 6;
+                el(svg, 'text', { class: cls, x: r * Math.sin(a), y: -r * Math.cos(a), 'text-anchor': 'middle', 'dominant-baseline': 'central' }).textContent = text;
+            };
+            for (let i = 0; i < 60; i++) {
+                el(svg, 'line', { class: `${i % 5 ? 'dim' : 'gray'} butt`, x1: 0, y1: -edge, x2: 0, y2: -edge + (i % 5 ? 4 : 7),
+                    'stroke-width': i % 5 ? 1 : 2, transform: `rotate(${i * 6})` });
+            }
+            for (let i = 0; i < 12; i++) {
+                if (numbers === 'both') number('learn-min', 92, i, i * 5);
+                if (numbers !== 'none') number('learn-hour', edge - 19, i, i || 12);
+            }
+            const h = hand(svg, 'learn-h hand-h', 0, edge - 36, 7);
+            const m = hand(svg, 'learn-m hand-m', 0, edge - 5, 3);
+            const s = showSeconds ? hand(svg, 'gray hand-s', 14, edge - 2, 0.8) : null;
+            el(svg, 'circle', { class: 'fill-high', r: 4 });
+            return turner(h, m, s);
+        },
         rings(svg) {
             // Seconds outermost and darkest, hours innermost and brightest
             const rings = [[92, 2, 'dim', showSeconds], [80, 3, 'gray', true], [68, 4, 'high', true]].map(([r, w, cls, shown]) => {
@@ -212,7 +238,7 @@
         setAll('.clock-daymonth', dayMonthFormatter.format(now));
         setAll('.clock-tz', tzText(now));
 
-        if (style === 'words' && WORDS) {
+        if ((style === 'words' || style === 'learn') && WORDS) {
             // To the nearest five minutes; 58 past rounds up to the next hour
             const [lead, next] = WORDS.phrases[Math.round((min + sec / 60) / 5)];
             setAll('.clock-w-lead', cap(lead));
@@ -427,6 +453,39 @@
     font-size: 34px;
     font-weight: 200;
     letter-spacing: -1px;
+}
+/* learn: larger, as its numbers must be read; one colour per hand and its numbers, which
+   the palette's rose and ice are too pale to tell apart through the glass */
+.clock-style-learn {
+    --learn-h: #ff9d8a;
+    --learn-m: #7cc4ff;
+}
+.clock-style-learn .clock-face {
+    width: calc(280px * var(--clock-scale, 1));
+}
+.clock-face .learn-h { stroke: var(--learn-h); }
+.clock-face .learn-m { stroke: var(--learn-m); }
+.clock-face .learn-hour { fill: var(--learn-h); font-size: 17px; font-weight: 500; }
+.clock-face .learn-min { fill: var(--learn-m); font-size: 9px; font-weight: 500; }
+.clock-said {
+    margin-top: calc(16px * var(--clock-scale, 1));
+    font-size: calc(26px * var(--clock-scale, 1));
+    line-height: 1.2;
+}
+.clock-said .clock-w-lead, .clock-said .clock-w-hour {
+    font-size: inherit;
+    font-weight: 300;
+    line-height: inherit;
+    letter-spacing: normal;
+}
+.clock-said .clock-w-hour { color: var(--learn-h); }
+.clock-digital {
+    display: flex;
+    align-items: baseline;
+    margin-top: calc(8px * var(--clock-scale, 1));
+    font-size: calc(26px * var(--clock-scale, 1));
+    font-weight: 300;
+    color: var(--color-high-contrast, #ffffff);
 }
 .clock-analog > .clock-date {
     margin-top: calc(18px * var(--clock-scale, 1));

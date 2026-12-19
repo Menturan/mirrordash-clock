@@ -6,11 +6,35 @@
         "layout": {
             "type": "string",
             "default": "classic",
-            "enum": ["classic", "minimal", "stacked", "words", "dayfirst", "secline", "analog-minimal", "station", "dots", "rings"],
-            "enum_titles": ["Classic", "Minimal (time only)", "Stacked (hours over minutes)", "Words (quarter past three)", "Weekday first", "Seconds line", "Analog: hands only", "Analog: bold markers", "Analog: dots", "Analog: rings"],
+            "enum": ["classic", "minimal", "stacked", "words", "dayfirst", "secline", "analog-minimal", "station", "dots", "rings", "learn"],
+            "enum_titles": ["Classic", "Minimal (time only)", "Stacked (hours over minutes)", "Words (quarter past three)", "Weekday first", "Seconds line", "Analog: hands only", "Analog: bold markers", "Analog: dots", "Analog: rings", "Analog: learn the clock"],
             "title": "Look",
             "description": "How the clock looks.",
-            "help": "Minimal shows neither seconds nor date. Weekday first has its own date."
+            "help": "Minimal shows neither seconds nor date. Weekday first has its own date. Learn the clock is for children: colored hands, numbers, and the time in words."
+        },
+        "numbers": {
+            "type": "string",
+            "default": "both",
+            "enum": ["both", "hours", "none"],
+            "enum_titles": ["Hours and minutes", "Hours only", "None"],
+            "title": "Numbers on the dial",
+            "description": "Each in the color of the hand that points at it.",
+            "show_if": {"layout": ["learn"]}
+        },
+        "show_words": {
+            "type": "boolean",
+            "default": true,
+            "title": "Time in words",
+            "description": "Quarter past three, to the nearest five minutes.",
+            "show_if": {"layout": ["learn"]}
+        },
+        "show_digital": {
+            "type": "boolean",
+            "default": true,
+            "title": "Digital time",
+            "description": "The time in digits below the dial.",
+            "help": "Turn this and the words off to let the child read the hands first.",
+            "show_if": {"layout": ["learn"]}
         },
         "size": {
             "type": "integer",
@@ -38,7 +62,7 @@
             "default": true,
             "title": "Show seconds",
             "description": "Display active ticking seconds beside the hour and minutes.",
-            "show_if": {"layout": ["classic", "secline", "analog-minimal", "station", "dots", "rings"]}
+            "show_if": {"layout": ["classic", "secline", "analog-minimal", "station", "dots", "rings", "learn"]}
         },
         "date_format": {
             "type": "string",
@@ -47,7 +71,7 @@
             "title": "Date format",
             "description": "How the date is written.",
             "help": "A localized date format style (full, long, medium, short) or a custom pattern.",
-            "show_if": {"layout": ["classic", "stacked", "words", "secline", "analog-minimal", "station", "dots", "rings"]},
+            "show_if": {"layout": ["classic", "stacked", "words", "secline", "analog-minimal", "station", "dots", "rings", "learn"]},
             "enum_titles": ["Full", "Long", "Medium", "Short", "2026-11-05"]
         },
         "timezone": {
