@@ -23,10 +23,11 @@ TEXTS = {
     "dayfirst": {".clock-weekday": "Måndag", ".clock-daymonth": "12 oktober", ".clock-hm": "15:47"},
     "secline": {".clock-hm": "15:47", "div.clock-date": "Måndag 12 oktober 2026"},
     "rings": {".ring-time": "15:47"},
+    "learn": {".clock-w-lead": "Kvart i", ".clock-w-hour": "fyra", ".clock-hm": "15:47", "div.clock-date": "Måndag 12 oktober 2026"},
 }
 # Hour hand 3 h 47 min = 113.5°, minute hand 47 min 20 s = 284°, second hand 20 s = 120°
 HANDS = {".hand-h": "rotate(113.5)", ".hand-m": "rotate(284)", ".hand-s": "rotate(120)"}
-ANALOG_HANDS = ["analog-minimal", "station", "dots"]
+ANALOG_HANDS = ["analog-minimal", "station", "dots", "learn"]
 
 # kiosk/core.js: the module's HTML goes into a shadow root, and each script runs with that root as `root`
 SHOW = """html => {
@@ -46,7 +47,8 @@ def render(lang="sv", **config):
     """clock.html with the same context plugin.py and the mirror's loader give it."""
     read = lambda name: json.loads((PKG / "translations" / name).read_text())
     env = Environment(loader=FileSystemLoader(PKG / "templates"), autoescape=select_autoescape(["html", "xml"]))
-    context = dict(layout="classic", format="24h", show_seconds=True, lang=lang, timezone="Europe/Stockholm",
+    context = dict(layout="classic", format="24h", show_seconds=True, numbers="both",
+                   show_words=True, show_digital=True, lang=lang, timezone="Europe/Stockholm",
                    timezone_display="none", date_format="full", show_header=True, heading="", size=100,
                    translations=read("en.json") | read(f"{lang}.json"))
     return env.get_template("clock.html").render(**(context | config))
@@ -120,6 +122,17 @@ def test_rings_fill_to_the_time(show):
     dashes = [float(a.get_attribute("stroke-dasharray").split()[0]) for a in page.locator(".ring").all()]
     # Seconds 120°, minutes 284°, hours 113.5° of rings with radius 92, 80 and 68
     assert dashes == pytest.approx([2 * 3.14159265 * r * deg / 360 for r, deg in ((92, 120), (80, 284), (68, 113.5))])
+
+
+def test_the_learn_look_gives_as_much_help_as_chosen(show):
+    texts = lambda page, selector: [t.text_content() for t in page.locator(".clock-container").last.locator(selector).all()]
+    hours, minutes = ["12", *map(str, range(1, 12))], [str(m) for m in range(0, 60, 5)]
+    for numbers, shown in (("both", (hours, minutes)), ("hours", (hours, [])), ("none", ([], []))):
+        page = show(render(layout="learn", numbers=numbers))
+        assert (texts(page, ".learn-hour"), texts(page, ".learn-min")) == shown, numbers
+    page = show(render(layout="learn", show_words=False, show_digital=False, show_seconds=False))
+    assert texts(page, ".clock-said") == texts(page, ".clock-digital") == texts(page, ".hand-s") == []
+    assert page.locator(".hand-m").last.get_attribute("transform") == "rotate(284)"
 
 
 def test_without_seconds_nothing_shows_them(show):
