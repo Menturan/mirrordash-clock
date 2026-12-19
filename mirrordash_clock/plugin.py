@@ -16,6 +16,10 @@ class ClockModule:
         except (TypeError, ValueError, OverflowError):
             self.size = 100
         self.show_seconds = config.get("show_seconds", True)
+        # The learn look's help: numbers on the dial, the time in words and in digits
+        self.numbers = config.get("numbers", "both")
+        self.show_words = config.get("show_words", True)
+        self.show_digital = config.get("show_digital", True)
         
         # Localization and custom date layout
         self.lang = global_cfg.get("language", "en")
@@ -35,6 +39,9 @@ class ClockModule:
             layout=self.layout,
             format=self.format,
             show_seconds=self.show_seconds,
+            numbers=self.numbers,
+            show_words=self.show_words,
+            show_digital=self.show_digital,
             lang=self.lang,
             timezone=self.timezone_name,
             timezone_display=self.timezone_display,

@@ -3,7 +3,8 @@
 Clock and date widget with 12h/24h formatting, localizations, and sleek layout sizes for MirrorDash.
 
 ## Features
-- Ten looks: Classic (the default), Minimal, Stacked, Words ("kvart över tre"), Weekday first, Seconds line, and the analog Hands only, Bold markers, Dots and Rings.
+- Eleven looks: Classic (the default), Minimal, Stacked, Words ("kvart över tre"), Weekday first, Seconds line, the analog Hands only, Bold markers, Dots and Rings, and Learn the clock.
+- Learn the clock is for children: each hand has the color of its numbers, with the time in words and in digits below. Take the help away bit by bit: the minute numbers, all numbers, the words, the digits.
 - Size setting (50-200 %) scales the whole clock, header excepted.
 - Its own timezone per clock (empty uses the mirror's), optionally shown as city, abbreviation or offset.
 - Displays current time and date in customizable formats.
